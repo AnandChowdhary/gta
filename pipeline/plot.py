@@ -1,26 +1,23 @@
+"""Draw the built world. usage: plot.py x0 z0 x1 z1 scale out.png"""
 import json,sys
-from PIL import Image,ImageDraw
-def plot(R,cx,cz,r,out,S=1000):
-  d=json.load(open(f'public/world/{R}.json')); s=S/(2*r); im=Image.new('RGB',(S,S),(214,200,170)); D=ImageDraw.Draw(im)
-  col=[(240,225,190),(200,120,90),(230,230,235),(240,170,60),(90,140,190),(255,255,255),(150,110,90),(220,60,160),(170,200,150)]
-  T=lambda k,l:[((l[i]/10+k[0]*200-cx)*s+S/2,(l[i+1]/10+k[1]*200-cz)*s+S/2) for i in range(0,len(l),2)]
-  cs=[(tuple(map(int,k.split(','))),v) for k,v in d['chunks'].items()]
-  cs=[(k,v) for k,v in cs if abs(k[0]*200+100-cx)<r+150 and abs(k[1]*200+100-cz)<r+150]
-  for n,c in(('g',(120,160,80)),('q',(190,150,100)),('w',(90,140,180)),('f',(190,185,175)),('a',(80,80,85))):
-    for k,v in cs:
-      for p in v.get(n,[]):
-        D.polygon(T(k,p[0]),fill=c)
-        for h in p[1:]: D.polygon(T(k,h),fill=(214,200,170) if n!='a' else (190,185,175))
-  for k,v in cs:
-    for b in v.get('b',[]): D.polygon(T(k,b[3:]),fill=col[b[1]],outline=(60,50,40))
-    for x in v.get('x',[]): D.line(T(k,x[1:]),fill=(200,0,0),width=2)
-    for t in v.get('t',[]):
-      (x,y),=T(k,t[:2]); D.ellipse((x-2,y-2,x+2,y+2),fill=(20,100,30))
-    for t in v.get('s',[]):
-      (x,y),=T(k,t[:2]); D.ellipse((x-2,y-2,x+2,y+2),fill=(255,0,0) if t[5] else (0,0,255))
-  im.save(out)
-if __name__=='__main__':
-  plot('south',60,-30,300,'/tmp/a.png'); plot('south',-3950,-740,300,'/tmp/b.png'); plot('cp',0,0,420,'/tmp/c.png')
-  im=Image.new('RGB',(2100,700))
-  for i,f in enumerate('abc'): im.paste(Image.open(f'/tmp/{f}.png').resize((700,700)),(i*700,0))
-  im.save('/workspace/research/map.png')
+from PIL import Image,ImageDraw,ImageFont
+x0,z0,x1,z1,S=map(float,sys.argv[1:6]); d=json.load(open('public/world/gk2.json')); im=Image.new('RGB',(int((x1-x0)*S),int((z1-z0)*S)),'#e8dfcc'); g=ImageDraw.Draw(im); F=ImageFont.load_default(size=11)
+T=lambda x,z:((x-x0)*S,(z-z0)*S)
+def pol(k,r,c,o=None): i,j=map(int,k.split(',')); g.polygon([T(r[a]/10+i*200,r[a+1]/10+j*200) for a in range(0,len(r),2)],fill=c,outline=o)
+for key,col in (('g','#a9c088'),('q','#d0ae84'),('a','#77777c'),('f','#d8b9a6')):
+    for k,c in d['chunks'].items():
+        for r in c.get(key,[]):
+            pol(k,r[0],col)
+            for h in r[1:]: pol(k,h,'#77777c' if key=='f' else '#e8dfcc')
+C=['#d9c7a4','#c9a27a','#b9a0c0','#fff','#fff','#fff','#888','#fff','#8fb0c8','#e07a5f']
+for k,c in d['chunks'].items():
+    for b in c.get('b',[]): pol(k,b[3:],C[b[1]],'#5a4a3a')
+for k,c in d['chunks'].items():
+    i,j=map(int,k.split(','))
+    for t in c.get('t',[]): x,y=T(t[0]/10+i*200,t[1]/10+j*200); g.ellipse((x-S*.8,y-S*.8,x+S*.8,y+S*.8),fill='#3f7a3a')
+    for t in c.get('p',[]): x,y=T(t[0]/10+i*200,t[1]/10+j*200); g.rectangle((x-S*.7,y-S*.7,x+S*.7,y+S*.7),fill='#c33')
+for n in d['roads']: g.line([T(d['nodes'][q][0]/10,d['nodes'][q][1]/10) for q in n[5:]],fill='#ffe680',width=1)
+for m in d['market']: g.text(T((m[1]+m[3])/2+m[5]*7,(m[2]+m[4])/2+m[6]*7),str(m[0]),fill='#000',font=F,anchor='mm'); g.line([T(m[1],m[2]),T(m[3],m[4])],fill='#00f',width=3)
+e=d['edge']; g.line([T(e[i],e[i+1]) for i in range(0,len(e),2)],fill='#f0f',width=2)
+for q in d['gates']: x,y=T(q[0],q[1]); g.ellipse((x-5,y-5,x+5,y+5),fill='#f0f')
+im.save(sys.argv[6])
