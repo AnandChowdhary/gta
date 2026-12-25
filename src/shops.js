@@ -20,7 +20,7 @@ export const SHOPS = {
   25: [["Nik Baker's", 0, 'bakery', '#171717', '#ffffff'], ['Amaltas', 1, 'home', '#e8c33a', '#37280f']],
   26: [['Surana Jewellers', 0, 'jewel', '#3a0f1c', '#eccb86']],
   27: [['fig & maple', 1, 'rest', '#26352c', '#eadfc6']],
-  28: [['J.B. Gupta Hardware', 0, 'grocery', '#e2b61f', '#8c1414'], ['Hao Shi Nian Nian', 1, 'rest', '#a3161d', '#fbe3a4', '好事年年']],
+  28: [['J.B. Gupta Hardware', 0, 'grocery', '#e2b61f', '#8c1414'], ['Hao Shi Nian Nian', 1, 'rest', '#a3161d', '#fbe3a4']],
   29: [['HDFC Bank', 0, 'bank', '#0b3f8a', '#ffffff', 'एच डी एफ सी बैंक'], ['Sidecar', 1, 'rest', '#1c1a18', '#d8b06a']],
   31: [['YES BANK', 0, 'bank', '#12408f', '#ffffff', 'येस बैंक · Locker facility']],
   32: [['JULKA SALES', 0, 'bath', '#16337f', '#ffffff', 'M-32'], ['GRAND BATH', 1, 'bath', '#16337f', '#ffffff']],
